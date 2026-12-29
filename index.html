@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><title>비밀번호 확인</title>
+<style>
+:root{color-scheme:light dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;box-sizing:border-box;background:light-dark(#f6f8fa,#0f1419);color:light-dark(#16202a,#e8edf2);font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif}
+form{width:100%;max-width:380px;box-sizing:border-box;padding:28px;border-radius:14px;background:light-dark(#fff,#18202a);border:1px solid light-dark(#d7dfe6,#2b3743)}
+h1{margin:0 0 6px;font-size:21px}p{margin:0 0 18px;color:light-dark(#536271,#9eabb8);font-size:15px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input,button{width:100%;box-sizing:border-box;min-height:46px;font:inherit;border-radius:9px}
+input{padding:0 12px;border:1px solid light-dark(#8795a3,#5d6d7d);background:transparent;color:inherit}
+button{margin-top:12px;border:0;font-weight:600;cursor:pointer;background:light-dark(#0b5fa8,#74bbff);color:light-dark(#fff,#0f1419)}
+button:disabled{opacity:.6}:focus-visible{outline:3px solid light-dark(#0b5fa8,#74bbff);outline-offset:2px}
+#m{min-height:24px;margin:12px 0 0;color:light-dark(#a3245a,#f5a9c6)}
+</style></head><body>
+<form id="f"><h1>비밀번호가 필요한 페이지입니다</h1><p>전달받은 비밀번호를 입력해 주세요.</p>
+<label for="p">비밀번호</label><input id="p" type="password" autocomplete="current-password" required autofocus>
+<button id="b">열기</button><p id="m" role="status"></p><noscript>이 페이지를 보려면 자바스크립트를 켜야 합니다.</noscript></form>
+<script>
+(()=>{
+const $=i=>document.getElementById(i),salt=Uint8Array.from(atob('CFKbfWYnFTh0iLetzFMqAA=='),c=>c.charCodeAt(0));
+const get=async n=>{const r=await fetch(n+'?v=CFKbfWYnFT');if(!r.ok)throw new Error('net');return new Uint8Array(await r.arrayBuffer())};
+const open=(k,n,d)=>crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12),additionalData:new TextEncoder().encode(n)},k,d.subarray(12));
+$('f').addEventListener('submit',async e=>{
+ e.preventDefault();$('b').disabled=true;$('m').textContent='확인하는 중입니다…';
+ let d;try{d=await get('a.bin')}catch{$('m').textContent='페이지를 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.';$('b').disabled=false;return}
+ try{
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:1000000},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const html=new TextDecoder().decode(await open(k,'a.bin',d)),c={};
+  window.__stvImg=n=>c[n]||(c[n]=get(n).then(x=>open(k,n,x)).then(x=>URL.createObjectURL(new Blob([x],{type:'image/png'}))).catch(e=>{delete c[n];throw e}));
+  document.open();document.write(html);document.close();
+ }catch{$('m').textContent='비밀번호가 맞지 않습니다.';$('b').disabled=false;$('p').select()}
+});
+})();
+</script></body></html>
