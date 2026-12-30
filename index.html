@@ -18,8 +18,8 @@ button:disabled{opacity:.6}:focus-visible{outline:3px solid light-dark(#0b5fa8,#
 <button id="b">열기</button><p id="m" role="status"></p><noscript>이 페이지를 보려면 자바스크립트를 켜야 합니다.</noscript></form>
 <script>
 (()=>{
-const $=i=>document.getElementById(i),salt=Uint8Array.from(atob('InldF9iGTGoZLUdvG0GUAA=='),c=>c.charCodeAt(0));
-const get=async n=>{const r=await fetch(n+'?v=InldF9iGTG');if(!r.ok)throw new Error('net');return new Uint8Array(await r.arrayBuffer())};
+const $=i=>document.getElementById(i),salt=Uint8Array.from(atob('qRwLQzrmLbj8xDQurmc3fg=='),c=>c.charCodeAt(0));
+const get=async n=>{const r=await fetch(n+'?v=qRwLQzrmLb');if(!r.ok)throw new Error('net');return new Uint8Array(await r.arrayBuffer())};
 const open=(k,n,d)=>crypto.subtle.decrypt({name:'AES-GCM',iv:d.subarray(0,12),additionalData:new TextEncoder().encode(n)},k,d.subarray(12));
 $('f').addEventListener('submit',async e=>{
  e.preventDefault();$('b').disabled=true;$('m').textContent='확인하는 중입니다…';
